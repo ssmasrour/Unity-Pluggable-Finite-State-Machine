@@ -12,3 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4fd1f2bb417c4943b9aedeb08ecbbeb, type: 3}
   m_Name: Action Wandering
   m_EditorClassIdentifier: 
+  arrivalTolerance: 0.1

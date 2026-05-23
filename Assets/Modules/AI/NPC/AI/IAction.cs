@@ -1,15 +1,21 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Sahab.AI
 {
+    /// <summary>
+    /// ScriptableObject command that can plug into a state.
+    /// Override only the lifecycle methods your action needs.
+    /// </summary>
     public abstract class IAction : ScriptableObject
     {
-        public abstract void Entry(StateController fsm);
-        public abstract void OnLateUpdate(StateController fsm);
-        public abstract void OnUpdate(StateController fsm);
-        public abstract void OnFixedUpdate(StateController fsm);
-        public abstract void Exit(StateController fsm);
+        public virtual void Entry(StateController fsm) { }
+
+        public virtual void OnUpdate(StateController fsm) { }
+
+        public virtual void OnFixedUpdate(StateController fsm) { }
+
+        public virtual void OnLateUpdate(StateController fsm) { }
+
+        public virtual void Exit(StateController fsm) { }
     }
 }

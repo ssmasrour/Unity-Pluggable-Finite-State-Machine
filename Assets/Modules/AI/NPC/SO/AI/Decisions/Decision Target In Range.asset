@@ -13,3 +13,8 @@ MonoBehaviour:
   m_Name: Decision Target In Range
   m_EditorClassIdentifier: 
   checkingRange: 15
+  viewAngle: 90
+  eyeHeight: 1.5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 0

@@ -2,44 +2,86 @@ using UnityEngine;
 
 namespace Sahab.AI
 {
-    [CreateAssetMenu(menuName = "AI/Action/Play Animation Clip")]
+    [CreateAssetMenu(menuName = "AI/Action/Set Animator Parameter")]
     public class ActionPlayAnimation : IAction
     {
-
-        [SerializeField] string parameterName;
-        [SerializeField] AnimationType animationType;
+        [SerializeField] private string parameterName = "Move";
+        [SerializeField] private AnimationType animationType = AnimationType.FloatType;
         [Space]
-        [SerializeField] bool boolValue;
-        [SerializeField] int intValue;
-        [SerializeField] int floatValue;
+        [SerializeField] private bool boolValue;
+        [SerializeField] private int intValue;
+        [SerializeField] private float floatValue;
 
         public override void Entry(StateController fsm)
         {
-            //PlayAniamtion(fsm);
+            ApplyParameter(fsm);
         }
 
-        public override void OnUpdate(StateController fsm)
+        private void ApplyParameter(StateController controller)
         {
+            if (controller == null || controller.Animator == null || string.IsNullOrWhiteSpace(parameterName)) return;
 
+            AnimatorControllerParameterType expectedType = GetExpectedParameterType(animationType);
+
+            if (!HasParameter(controller.Animator, parameterName, expectedType))
+            {
+                Debug.LogWarning(
+                    $"Animator on '{controller.name}' does not contain a {expectedType} parameter named '{parameterName}'.",
+                    controller);
+                return;
+            }
+
+            switch (animationType)
+            {
+                case AnimationType.BoolType:
+                    controller.Animator.SetBool(parameterName, boolValue);
+                    break;
+
+                case AnimationType.IntType:
+                    controller.Animator.SetInteger(parameterName, intValue);
+                    break;
+
+                case AnimationType.FloatType:
+                    controller.Animator.SetFloat(parameterName, floatValue);
+                    break;
+
+                case AnimationType.TriggerType:
+                    controller.Animator.SetTrigger(parameterName);
+                    break;
+            }
         }
 
-        public override void OnLateUpdate(StateController fsm)
+        private static bool HasParameter(Animator animator, string parameter, AnimatorControllerParameterType expectedType)
         {
-            // write your code here
+            AnimatorControllerParameter[] parameters = animator.parameters;
+
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                if (parameters[i].name == parameter && parameters[i].type == expectedType)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
-        public override void OnFixedUpdate(StateController fsm)
+        private static AnimatorControllerParameterType GetExpectedParameterType(AnimationType animationType)
         {
-            // write your code here
-        }
-        public override void Exit(StateController fsm)
-        {
+            switch (animationType)
+            {
+                case AnimationType.BoolType:
+                    return AnimatorControllerParameterType.Bool;
 
-        }
+                case AnimationType.IntType:
+                    return AnimatorControllerParameterType.Int;
 
-        void PlayAniamtion(StateController controller)
-        {
+                case AnimationType.TriggerType:
+                    return AnimatorControllerParameterType.Trigger;
 
+                default:
+                    return AnimatorControllerParameterType.Float;
+            }
         }
     }
 

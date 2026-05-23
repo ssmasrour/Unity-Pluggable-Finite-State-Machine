@@ -12,3 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd7c312e17ec4d84f8cb8b68e8665306, type: 3}
   m_Name: Action Death
   m_EditorClassIdentifier: 
+  destroyDelay: 0

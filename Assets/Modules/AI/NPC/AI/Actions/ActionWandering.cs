@@ -5,46 +5,35 @@ namespace Sahab.AI
     [CreateAssetMenu(menuName = "AI/Action/Wandering")]
     public class ActionWandering : IAction
     {
+        [Min(0f)]
+        [SerializeField] private float arrivalTolerance = 0.1f;
+
         public override void Entry(StateController fsm)
         {
-            fsm.InactiveAgent(true);
+            fsm.ResumeNavigation();
+            MoveToNextWaypoint(fsm, true);
         }
 
         public override void OnUpdate(StateController fsm)
         {
-            if (fsm.wayPoints.Count < 1 || !fsm.NavAgent)
+            if (fsm.HasReachedDestination(arrivalTolerance))
             {
-                Debug.LogError("Action Wanderin: No way point found");
+                MoveToNextWaypoint(fsm, false);
+            }
+        }
+
+        private void MoveToNextWaypoint(StateController fsm, bool logMissingWaypoints)
+        {
+            if (fsm.TryGetRandomWayPoint(out Transform waypoint))
+            {
+                fsm.SetDestination(waypoint.position);
                 return;
             }
 
-            if (fsm.NavAgent.isStopped)
+            if (logMissingWaypoints)
             {
-                fsm.NavAgent.isStopped = false;
-            }
-
-            if (fsm.NavAgent.destination == null || fsm.NavAgent.remainingDistance <= fsm.NavAgent.stoppingDistance)
-            {
-                fsm.NavAgent.destination = fsm.GetRandomWayPoint().position;
+                Debug.LogWarning($"'{name}' could not find a valid waypoint for '{fsm.name}'.", fsm);
             }
         }
-
-
-        public override void OnLateUpdate(StateController fsm)
-        {
-            // write your code here
-        }
-
-        public override void OnFixedUpdate(StateController fsm)
-        {
-            // write your code here
-        }
-
-        public override void Exit(StateController fsm)
-        {
-
-        }
-
-
     }
 }
