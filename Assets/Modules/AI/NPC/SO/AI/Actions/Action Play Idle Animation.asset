@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298bbc63f919c32499dd364342831bbf, type: 3}
   m_Name: Action Play Idle Animation
   m_EditorClassIdentifier: 
-  parameterName: Run
-  animationType: 0
+  parameterName: Move
+  animationType: 2
   boolValue: 0
   intValue: 0
   floatValue: 0

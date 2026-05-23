@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Sahab.AI
@@ -7,43 +5,49 @@ namespace Sahab.AI
     [CreateAssetMenu(menuName = "AI/Decision/TargetInRange")]
     public class DecisionTargetInRange : IDecision
     {
-        public float checkingRange;
-        public float viewAngle = 45.0f;
-        public LayerMask obstacleMask;
+        [Min(0f)]
+        [SerializeField] private float checkingRange = 10f;
+
+        [Range(0f, 360f)]
+        [SerializeField] private float viewAngle = 90f;
+
+        [Min(0f)]
+        [SerializeField] private float eyeHeight = 1.5f;
+
+        [SerializeField] private LayerMask obstacleMask;
 
         public override bool Check(StateController fsm)
         {
-            if (CanSeePlayer(fsm.transform, fsm.Player))
-            {
-                return true;
-            }
-
-            return false;
+            return fsm != null && fsm.Player != null && CanSeeTarget(fsm.transform, fsm.Player);
         }
 
-    bool CanSeePlayer(Transform me,Transform player)
-    {
-        Vector3 direction = (player.position - me.position).normalized;
-        float distance = Vector3.Distance(me.position, player.position);
-
-        if (distance <= checkingRange)
+        private bool CanSeeTarget(Transform origin, Transform target)
         {
+            Vector3 originPosition = origin.position + Vector3.up * eyeHeight;
+            Vector3 targetPosition = target.position + Vector3.up * eyeHeight;
+            Vector3 toTarget = targetPosition - originPosition;
+            float distance = toTarget.magnitude;
 
-            if (Vector3.Angle(me.forward, direction) < viewAngle / 2)
+            if (distance <= Mathf.Epsilon)
             {
-
-                RaycastHit hit;
-                if (Physics.Raycast(me.position, direction, out hit, distance, obstacleMask))
-                {
-                    return false;
-                }
                 return true;
             }
+
+            if (distance > checkingRange)
+            {
+                return false;
+            }
+
+            Vector3 direction = toTarget.normalized;
+            float halfViewAngle = viewAngle * 0.5f;
+
+            if (viewAngle < 360f && Vector3.Angle(origin.forward, direction) > halfViewAngle)
+            {
+                return false;
+            }
+
+            return obstacleMask.value == 0 ||
+                   !Physics.Raycast(originPosition, direction, distance, obstacleMask, QueryTriggerInteraction.Ignore);
         }
-
-        // Player not within view radius or angle, or obstructed
-        return false;
     }
-    }
-
 }

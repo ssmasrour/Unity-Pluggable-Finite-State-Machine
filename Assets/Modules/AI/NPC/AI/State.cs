@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Sahab.AI
@@ -5,36 +7,46 @@ namespace Sahab.AI
     [CreateAssetMenu(menuName = "AI/State")]
     public class State : ScriptableObject
     {
-        public IAction[] actions;
-        public Transition[] transitions;
+        [SerializeField] private IAction[] actions = Array.Empty<IAction>();
+        [SerializeField] private Transition[] transitions = Array.Empty<Transition>();
+
+        public IReadOnlyList<IAction> Actions => actions ?? Array.Empty<IAction>();
+
+        public IReadOnlyList<Transition> Transitions => transitions ?? Array.Empty<Transition>();
 
 
         public void Entry(StateController fsm)
         {
-            for (int i = 0; i < actions.Length; i++) // Update Action
+            if (actions == null) return;
+
+            for (int i = 0; i < actions.Length; i++)
             {
+                if (actions[i] == null) continue;
+
                 actions[i].Entry(fsm);
             }
         }
 
         public void OnLateUpdate(StateController fsm)
         {
-            // Check this State transitions
-            CheckTransition(fsm);
+            if (actions == null) return;
 
             for (int i = 0; i < actions.Length; i++)
             {
+                if (actions[i] == null) continue;
+
                 actions[i].OnLateUpdate(fsm);
             }
         }
 
         public void OnUpdate(StateController fsm)
         {
-            // Check this State transitions
-            CheckTransition(fsm);
+            if (actions == null) return;
 
             for (int i = 0; i < actions.Length; i++)
             {
+                if (actions[i] == null) continue;
+
                 actions[i].OnUpdate(fsm);
             }
         }
@@ -42,37 +54,45 @@ namespace Sahab.AI
 
         public void OnFixedUpdate(StateController fsm)
         {
-            CheckTransition(fsm);
+            if (actions == null) return;
 
             for (int i = 0; i < actions.Length; i++)
             {
+                if (actions[i] == null) continue;
+
                 actions[i].OnFixedUpdate(fsm);
             }
         }
 
         public void Exit(StateController fsm)
         {
-            for (int i = 0; i < actions.Length; i++) // Update Action
+            if (actions == null) return;
+
+            for (int i = actions.Length - 1; i >= 0; i--)
             {
+                if (actions[i] == null) continue;
+
                 actions[i].Exit(fsm);
             }
         }
 
-        private void CheckTransition(StateController fsm)
+        public bool TryGetTransition(StateController fsm, out State nextState)
         {
+            nextState = null;
+
+            if (transitions == null) return false;
+
             for (int i = 0; i < transitions.Length; i++)
             {
-                bool decisionResult = transitions[i].decision.Check(fsm);
+                if (transitions[i] == null) continue;
 
-                if (decisionResult)
+                if (transitions[i].TryGetNextState(fsm, this, out nextState))
                 {
-                    fsm.ChangeState(transitions[i].TrueState);
-                }
-                else
-                {
-                    fsm.ChangeState(transitions[i].FalseState);
+                    return true;
                 }
             }
+
+            return false;
         }
 
     }

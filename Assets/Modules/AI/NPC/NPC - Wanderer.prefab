@@ -70,6 +70,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   NavAgent: {fileID: 2842907225548015177}
   Animator: {fileID: 8189615337250413848}
+  playerTag: Player
   wayPoints:
   - {fileID: 0}
   - {fileID: 0}
@@ -144,6 +145,9 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   _startState: {fileID: 11400000, guid: 690bde7c323d63540b8204223f75e655, type: 2}
+  updateMoveParameter: 1
+  moveParameterName: Move
+  moveDampTime: 0.08
 --- !u!1001 &8189615337243141760
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   actions:
   - {fileID: 11400000, guid: 6218e3a138cb6f144b9a1ffd79660f8d, type: 2}
+  - {fileID: 11400000, guid: b6d6553e97642644f89344b3f8eeb529, type: 2}
   transitions:
   - decision: {fileID: 11400000, guid: f913d1e0084307c4083b62ec90066b1a, type: 2}
     TrueState: {fileID: 11400000}

@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Sahab.AI
@@ -7,10 +5,12 @@ namespace Sahab.AI
     [CreateAssetMenu(menuName = "AI/Decision/Elapsed Time")]
     public class DecisionElapsedTime : IDecision
     {
-        public float time;
+        [Min(0f)]
+        [SerializeField] private float time = 1f;
+
         public override bool Check(StateController fsm)
         {
-            return time < fsm.StateTimer();
+            return fsm != null && fsm.StateElapsedTime >= time;
         }
     }
 }
